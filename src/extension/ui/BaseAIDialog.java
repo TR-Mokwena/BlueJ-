@@ -162,8 +162,7 @@ public abstract class BaseAIDialog extends JDialog {
 
                 try {
                     String result = get();
-                    dispose();
-                    new ResultDialog(null, getResultTitle(), result).setVisible(true);
+                    onResult(result);
                 } catch (ExecutionException ex) {
                     Throwable cause = ex.getCause();
                     showError(cause != null ? cause.getMessage() : ex.getMessage());
@@ -180,6 +179,16 @@ public abstract class BaseAIDialog extends JDialog {
     // -------------------------------------------------------------------------
     // Shared helpers
     // -------------------------------------------------------------------------
+
+    /**
+     * Called on the EDT when the AI returns a result.
+     * Default behaviour: close this dialog and open ResultDialog.
+     * Subclasses may override to do something else (e.g. write a file).
+     */
+    protected void onResult(String result) {
+        dispose();
+        new ResultDialog(null, getResultTitle(), result).setVisible(true);
+    }
 
     /**
      * Display a standard error dialog.

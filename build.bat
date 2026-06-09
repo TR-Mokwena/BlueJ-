@@ -62,6 +62,7 @@ javac --release 17 ^
   src\extension\ui\ExplainDialog.java ^
   src\extension\ui\GenerateMethodDialog.java ^
   src\extension\ui\GenerateJavaDocDialog.java ^
+  src\extension\ui\GenerateClassDialog.java ^
   src\extension\BlueJAIAssistant.java
 
 IF ERRORLEVEL 1 (
