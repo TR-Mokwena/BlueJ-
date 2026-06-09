@@ -1,0 +1,7 @@
+build/
+dist/
+*.class
+
+# Contains real API key — never commit
+config.properties
+.env

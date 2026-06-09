@@ -1,0 +1,13 @@
+# =============================================================================
+# BlueJ AI Assistant – Configuration
+# =============================================================================
+#
+# 1. Sign up at https://openrouter.ai/  (free tier available)
+# 2. Go to https://openrouter.ai/keys and create a new key
+# 3. Copy THIS file to config.properties
+# 4. Replace the placeholder below with your real key
+# 5. Place config.properties in the same directory as BlueJAIAssistant.jar
+#
+# =============================================================================
+
+OPENROUTER_API_KEY=your_openrouter_api_key_here
