@@ -1,6 +1,7 @@
 package extension.ai;
 
 import extension.util.ConfigLoader;
+import extension.util.RateLimiter;
 
 import java.io.IOException;
 import java.net.URI;
@@ -89,6 +90,14 @@ public class OpenRouterClient {
      * @throws RuntimeException     if the API returns a non-200 status
      */
     public String sendPrompt(String prompt) throws IOException, InterruptedException {
+        if (!RateLimiter.tryAcquire()) {
+            long wait = RateLimiter.secondsUntilReset();
+            throw new RuntimeException(
+                "Rate limit reached (" + RateLimiter.getMaxRequests()
+              + " requests per " + RateLimiter.getWindowSeconds() + "s).\n"
+              + "Please wait " + wait + " second(s) and try again."
+            );
+        }
         String body    = buildRequestBody(prompt);
         String rawJson = sendRequest(body);
         return parseResponse(rawJson);

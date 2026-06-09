@@ -56,6 +56,7 @@ javac --release 17 ^
   -cp "%COMPILE_CP%" ^
   -d build\classes ^
   src\extension\util\ConfigLoader.java ^
+  src\extension\util\RateLimiter.java ^
   src\extension\ai\OpenRouterClient.java ^
   src\extension\ui\ResultDialog.java ^
   src\extension\ui\BaseAIDialog.java ^
