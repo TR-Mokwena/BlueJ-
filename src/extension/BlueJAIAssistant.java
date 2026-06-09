@@ -8,6 +8,7 @@ import extension.ui.ExplainDialog;
 import extension.ui.GenerateMethodDialog;
 import extension.ui.GenerateJavaDocDialog;
 import extension.ui.GenerateClassDialog;
+import extension.ui.GenerateProjectDialog;
 
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
@@ -19,8 +20,11 @@ public class BlueJAIAssistant extends Extension {
     private static final String EXTENSION_NAME    = "BlueJ AI Assistant";
     private static final String EXTENSION_VERSION = "2.1.0";
 
+    private BlueJ blueJ;
+
     @Override
     public void startup(BlueJ blueJ) {
+        this.blueJ = blueJ;
         blueJ.setMenuGenerator(new AIMenuGenerator());
     }
 
@@ -30,7 +34,7 @@ public class BlueJAIAssistant extends Extension {
     @Override public String  getVersion()   { return EXTENSION_VERSION; }
     @Override public String  getName()      { return EXTENSION_NAME; }
 
-    private static class AIMenuGenerator extends MenuGenerator {
+    private class AIMenuGenerator extends MenuGenerator {
 
         @Override
         public MenuItem getToolsMenuItem(BPackage context) {
@@ -57,12 +61,18 @@ public class BlueJAIAssistant extends Extension {
                 SwingUtilities.invokeLater(() -> new GenerateClassDialog(null, context).setVisible(true))
             );
 
+            MenuItem generateProjectItem = new MenuItem("Generate Project");
+            generateProjectItem.setOnAction(e ->
+                SwingUtilities.invokeLater(() -> new GenerateProjectDialog(null, blueJ).setVisible(true))
+            );
+
             aiMenu.getItems().addAll(
                 explainItem,
                 generateMethodItem,
                 generateJavaDocItem,
                 new SeparatorMenuItem(),
-                generateClassItem
+                generateClassItem,
+                generateProjectItem
             );
 
             return aiMenu;
