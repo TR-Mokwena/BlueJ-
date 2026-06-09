@@ -82,10 +82,15 @@ REM ---------------------------------------------------------------------------
 copy config.properties build\classes\config.properties >nul
 
 REM ---------------------------------------------------------------------------
-REM 6. Package JAR
+REM 6. Write manifest (BlueJ uses Main-Class to find the extension entry point)
+REM ---------------------------------------------------------------------------
+echo Main-Class: extension.BlueJAIAssistant> build\manifest.txt
+
+REM ---------------------------------------------------------------------------
+REM 7. Package JAR
 REM ---------------------------------------------------------------------------
 echo [INFO] Packaging JAR...
-jar cf dist\BlueJAIAssistant.jar -C build\classes .
+jar cfm dist\BlueJAIAssistant.jar build\manifest.txt -C build\classes .
 
 echo.
 echo ============================================================
