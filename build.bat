@@ -13,6 +13,9 @@ REM ============================================================================
 setlocal
 
 SET EXTENSIONS_JAR=lib\bluej-extensions2.jar
+SET BLUEJ_LIB=D:\BlueJ\lib
+SET JAVAFX_CP=%BLUEJ_LIB%\javafx-base-23.0.2-win.jar;%BLUEJ_LIB%\javafx-controls-23.0.2-win.jar;%BLUEJ_LIB%\javafx-graphics-23.0.2-win.jar
+SET COMPILE_CP=%EXTENSIONS_JAR%;%JAVAFX_CP%
 
 REM ---------------------------------------------------------------------------
 REM 0. Verify javac is available
@@ -50,7 +53,7 @@ REM 3. Compile
 REM ---------------------------------------------------------------------------
 echo [INFO] Compiling sources...
 javac --release 17 ^
-  -cp "%EXTENSIONS_JAR%" ^
+  -cp "%COMPILE_CP%" ^
   -d build\classes ^
   src\extension\util\ConfigLoader.java ^
   src\extension\ai\OpenRouterClient.java ^
