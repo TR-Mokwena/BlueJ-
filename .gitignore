@@ -4,3 +4,4 @@ dist/
 
 # Contains real API key — never commit
 config.properties
+.env
