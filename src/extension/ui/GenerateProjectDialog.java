@@ -224,7 +224,7 @@ public class GenerateProjectDialog extends BaseAIDialog {
             boolean opened = false;
             if (blueJ != null) {
                 try {
-                    blueJ.openProject(projectDir.getAbsolutePath());
+                    blueJ.openProject(projectDir);
                     opened = true;
                 } catch (Exception ignored) {}
             }

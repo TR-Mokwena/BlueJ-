@@ -156,6 +156,7 @@ public abstract class BaseAIDialog extends JDialog {
 
             @Override
             protected void done() {
+                loadingDialog.setVisible(false);
                 loadingDialog.dispose();
                 actionButton.setEnabled(true);
                 actionButton.setText(getActionLabel());
@@ -187,7 +188,10 @@ public abstract class BaseAIDialog extends JDialog {
      */
     protected void onResult(String result) {
         dispose();
-        new ResultDialog(null, getResultTitle(), result).setVisible(true);
+        ResultDialog rd = new ResultDialog(null, getResultTitle(), result);
+        rd.setVisible(true);
+        rd.toFront();
+        rd.requestFocus();
     }
 
     /**

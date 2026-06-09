@@ -42,29 +42,34 @@ public class BlueJAIAssistant extends Extension {
             Menu aiMenu = new Menu("AI Assistant");
 
             MenuItem explainItem = new MenuItem("Explain Code");
-            explainItem.setOnAction(e ->
-                SwingUtilities.invokeLater(() -> new ExplainDialog(null).setVisible(true))
-            );
+            explainItem.setOnAction(e -> SwingUtilities.invokeLater(() -> {
+                ExplainDialog d = new ExplainDialog(null);
+                d.setVisible(true); d.toFront(); d.requestFocus();
+            }));
 
             MenuItem generateMethodItem = new MenuItem("Generate Method");
-            generateMethodItem.setOnAction(e ->
-                SwingUtilities.invokeLater(() -> new GenerateMethodDialog(null).setVisible(true))
-            );
+            generateMethodItem.setOnAction(e -> SwingUtilities.invokeLater(() -> {
+                GenerateMethodDialog d = new GenerateMethodDialog(null);
+                d.setVisible(true); d.toFront(); d.requestFocus();
+            }));
 
             MenuItem generateJavaDocItem = new MenuItem("Generate JavaDoc");
-            generateJavaDocItem.setOnAction(e ->
-                SwingUtilities.invokeLater(() -> new GenerateJavaDocDialog(null).setVisible(true))
-            );
+            generateJavaDocItem.setOnAction(e -> SwingUtilities.invokeLater(() -> {
+                GenerateJavaDocDialog d = new GenerateJavaDocDialog(null);
+                d.setVisible(true); d.toFront(); d.requestFocus();
+            }));
 
             MenuItem generateClassItem = new MenuItem("Generate Class");
-            generateClassItem.setOnAction(e ->
-                SwingUtilities.invokeLater(() -> new GenerateClassDialog(null, context).setVisible(true))
-            );
+            generateClassItem.setOnAction(e -> SwingUtilities.invokeLater(() -> {
+                GenerateClassDialog d = new GenerateClassDialog(null, context);
+                d.setVisible(true); d.toFront(); d.requestFocus();
+            }));
 
             MenuItem generateProjectItem = new MenuItem("Generate Project");
-            generateProjectItem.setOnAction(e ->
-                SwingUtilities.invokeLater(() -> new GenerateProjectDialog(null, blueJ).setVisible(true))
-            );
+            generateProjectItem.setOnAction(e -> SwingUtilities.invokeLater(() -> {
+                GenerateProjectDialog d = new GenerateProjectDialog(null, blueJ);
+                d.setVisible(true); d.toFront(); d.requestFocus();
+            }));
 
             aiMenu.getItems().addAll(
                 explainItem,
