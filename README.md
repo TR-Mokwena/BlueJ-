@@ -19,20 +19,12 @@ Open `config.properties` and replace the placeholder:
 OPENROUTER_API_KEY=your_key_here
 ```
 
-### 3. Build
+### 3. Build and install
 ```
-build.bat
+install.bat
 ```
+This builds the JAR, copies it to BlueJ's extensions folder, and launches BlueJ automatically.
 
-### 4. Install
-Copy both files into BlueJ's extensions folder:
-
-| File | Destination |
-|------|-------------|
-| `dist\BlueJAIAssistant.jar` | `%APPDATA%\BlueJ\extensions2\` |
-| `config.properties` | `%APPDATA%\BlueJ\extensions2\` |
-
-### 5. Restart BlueJ
 The menu appears under **Tools → AI Assistant**.
 
 ---
