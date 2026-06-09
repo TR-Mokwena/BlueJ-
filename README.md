@@ -1,31 +1,38 @@
 # BlueJ AI Assistant – Extension
 
-A BlueJ extension that adds an **AI Assistant** menu to the IDE.  
-Click **AI Assistant → Explain Code**, paste Java code, and get a  
-beginner-friendly explanation powered by OpenRouter (GPT-4o-mini).
+A BlueJ extension that adds an **AI Assistant** menu to the IDE, powered by OpenRouter (GPT-4o-mini).  
+Built for beginner Java students to get instant help without leaving BlueJ.
+
+**Features:**
+- **Explain Code** – paste any Java snippet and get a beginner-friendly breakdown
+- **Generate Method** – describe what you want in plain English, get working Java code
+- **Generate JavaDoc** – auto-generate professional Javadoc comments for your methods and classes
 
 ---
 
 ## Project Structure
 
 ```
-bluej-ai-assistant/
+BlueJ-AI-Assistant/
 ├── src/
 │   └── extension/
-│       ├── BlueJAIAssistant.java      ← Extension entry point + menu
+│       ├── BlueJAIAssistant.java          ← Extension entry point + JavaFX menu
 │       ├── ai/
-│       │   └── OpenRouterClient.java  ← HTTP calls to OpenRouter API
+│       │   └── OpenRouterClient.java      ← HTTP calls to OpenRouter API
 │       ├── ui/
-│       │   ├── ExplainDialog.java     ← Code-input dialog + loading indicator
-│       │   └── ResultDialog.java      ← Scrollable explanation dialog
+│       │   ├── BaseAIDialog.java          ← Shared Swing dialog skeleton + SwingWorker
+│       │   ├── ExplainDialog.java         ← "Explain Code" dialog
+│       │   ├── GenerateMethodDialog.java  ← "Generate Method" dialog
+│       │   ├── GenerateJavaDocDialog.java ← "Generate JavaDoc" dialog
+│       │   └── ResultDialog.java          ← Scrollable AI output dialog
 │       └── util/
-│           └── ConfigLoader.java      ← Reads config.properties
+│           └── ConfigLoader.java          ← Reads config.properties
 ├── lib/
-│   └── bluej-extensions2.jar          ← BlueJ API (copy from your BlueJ install)
-├── dist/
-│   └── BlueJAIAssistant.jar           ← Built extension (after running build.sh)
-├── config.properties                   ← API key configuration
-├── build.sh                            ← Build script
+│   └── bluej-extensions2.jar             ← BlueJ API (copy from your BlueJ install)
+├── config.properties.example             ← API key template (safe to commit)
+├── config.properties                     ← Your real API key (DO NOT commit)
+├── build.bat                             ← Windows build script
+├── build.sh                              ← Linux/macOS build script
 └── README.md
 ```
 
@@ -34,37 +41,44 @@ bluej-ai-assistant/
 ## Class Descriptions
 
 ### `extension.BlueJAIAssistant`
-The main extension class. BlueJ discovers it via the service loader file at  
-`META-INF/services/bluej.extensions2.Extension`.  
-- Extends `bluej.extensions2.Extension`
-- Registers a custom `MenuGenerator` that injects an **AI Assistant** top-level menu
-- Inner class `AIMenuGenerator` returns a `JMenu` containing the "Explain Code" item
+Main extension class — discovered by BlueJ via `META-INF/services/bluej.extensions2.Extension`.
+- Registers an `AIMenuGenerator` that injects an **AI Assistant** JavaFX menu into the Tools menu
+- Menu items use `.setOnAction()` and open Swing dialogs via `SwingUtilities.invokeLater`
+
+### `extension.ui.BaseAIDialog`
+Abstract base class shared by all three feature dialogs. Provides:
+- Standard dialog layout (instruction label → input panel → Cancel/Action buttons)
+- `SwingWorker` background thread for API calls so the UI stays responsive
+- A non-closeable `LoadingDialog` (indeterminate progress bar) shown during requests
+- Shared `buildCodeArea()` helper for monospaced text areas with placeholder text
+
+### `extension.ui.ExplainDialog`
+Paste Java code → AI explains it for a beginner.
+Covers: what the code does, how it works, key concepts, and potential improvements.
+
+### `extension.ui.GenerateMethodDialog`
+Describe a method in plain English → AI generates complete, documented Java code.
+Optional fields: method name, return type, and surrounding class context.
+
+### `extension.ui.GenerateJavaDocDialog`
+Paste methods or a full class → AI inserts Javadoc comments throughout.
+Three verbosity styles: Standard, Verbose (full detail), Brief (one-liners).
+
+### `extension.ui.ResultDialog`
+Non-modal scrollable dialog for displaying AI output.
+- Word-wrapped, read-only monospaced text area
+- "Copy to Clipboard" button with 2-second confirmation feedback
 
 ### `extension.ai.OpenRouterClient`
 Handles all HTTP communication with OpenRouter.
 - Uses Java 11+ `HttpClient` (no external libraries)
-- Builds the JSON request body manually (no Jackson/Gson needed)
-- Parses the `content` field from the response JSON with a lightweight scanner
-- Loads the API key via `ConfigLoader`
-
-### `extension.ui.ExplainDialog`
-A modal Swing dialog with a code-input text area.
-- Monospaced font text area with placeholder text
-- "Explain ▶" button launches a `SwingWorker` background thread
-- Shows a `LoadingDialog` (indeterminate progress bar) during the API call
-- On success: closes itself and opens `ResultDialog`
-- On error: shows an `JOptionPane` error message
-
-### `extension.ui.ResultDialog`
-A non-modal scrollable dialog that displays the AI explanation.
-- Word-wrapped read-only `JTextArea`
-- "Copy to Clipboard" button with visual confirmation
-- "Close" button (also triggered by Enter key)
+- Builds and parses JSON manually (no Jackson/Gson)
+- Single public method: `sendPrompt(String)` — used by all three dialogs
 
 ### `extension.util.ConfigLoader`
 Reads `config.properties` with a two-step search:
-1. Current working directory (filesystem)
-2. Classpath (inside JAR) as fallback
+1. Current working directory (filesystem — for user overrides)
+2. Classpath inside the JAR (fallback)
 
 Thread-safe via double-checked locking.
 
@@ -72,132 +86,114 @@ Thread-safe via double-checked locking.
 
 ## Prerequisites
 
-- **Java 17+** JDK installed (`javac` on PATH)
-- **BlueJ 5.x** installed (provides the real `bluej-extensions2.jar` at runtime)
-- An **OpenRouter account** and API key – free tier available at https://openrouter.ai
+- **Java 17+** JDK (`javac` on PATH)
+- **BlueJ 5.x** installed
+- An **OpenRouter account** and API key — free tier available at https://openrouter.ai
 
 ---
 
 ## Build Instructions
 
-### Step 1 – Get the BlueJ Extensions API JAR
+### Step 1 – Get the BlueJ API JAR
 
-Copy `bluej-extensions2.jar` from your BlueJ installation into the `lib/` directory:
+In newer BlueJ versions the extensions API is bundled inside `bluej.jar`. Copy it into `lib/`:
 
-| OS | Path |
-|----|------|
-| Linux | `/usr/share/bluej/lib/extensions2/bluej-extensions2.jar` |
-| macOS | `/Applications/BlueJ.app/Contents/Resources/Java/lib/extensions2/bluej-extensions2.jar` |
-| Windows | `C:\Program Files\BlueJ\lib\extensions2\bluej-extensions2.jar` |
-
-```bash
-cp /usr/share/bluej/lib/extensions2/bluej-extensions2.jar lib/
+**Windows:**
+```powershell
+Copy-Item "D:\BlueJ\lib\bluej.jar" "lib\bluej-extensions2.jar"
 ```
+
+**Linux/macOS:**
+```bash
+cp /usr/share/bluej/lib/bluej.jar lib/bluej-extensions2.jar
+# or from macOS app bundle:
+cp /Applications/BlueJ.app/Contents/Resources/Java/lib/bluej.jar lib/bluej-extensions2.jar
+```
+
+> If your BlueJ install has a standalone `bluej-extensions2.jar` in `lib/extensions2/`, use that instead.
 
 ### Step 2 – Add your API key
 
-Edit `config.properties`:
-
+Copy the template and fill in your key:
+```powershell
+Copy-Item config.properties.example config.properties
+```
+Then edit `config.properties`:
 ```properties
 OPENROUTER_API_KEY=sk-or-v1-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
 ### Step 3 – Build
 
+**Windows:**
+```powershell
+.\build.bat
+```
+
+**Linux/macOS:**
 ```bash
 chmod +x build.sh
 ./build.sh
 ```
 
-This produces `dist/BlueJAIAssistant.jar`.
-
-### Manual compilation (without build.sh)
-
-```bash
-mkdir -p build/classes dist
-
-javac --release 17 \
-  -cp lib/bluej-extensions2.jar \
-  -d build/classes \
-  src/extension/util/ConfigLoader.java \
-  src/extension/ai/OpenRouterClient.java \
-  src/extension/ui/ResultDialog.java \
-  src/extension/ui/ExplainDialog.java \
-  src/extension/BlueJAIAssistant.java
-
-mkdir -p build/classes/META-INF/services
-echo "extension.BlueJAIAssistant" > build/classes/META-INF/services/bluej.extensions2.Extension
-cp config.properties build/classes/config.properties
-
-jar cf dist/BlueJAIAssistant.jar -C build/classes .
-```
+Output: `dist\BlueJAIAssistant.jar`
 
 ---
 
-## BlueJ Installation Instructions
+## Installation
 
-### Per-user installation (recommended)
+Copy the built JAR and your `config.properties` into BlueJ's extensions folder:
 
-| OS | Directory |
-|----|-----------|
-| Linux/macOS | `~/.bluej/extensions2/` |
-| Windows | `%APPDATA%\BlueJ\extensions2\` |
+**Windows:**
+```powershell
+New-Item -ItemType Directory -Force "$env:APPDATA\BlueJ\extensions2"
+Copy-Item "dist\BlueJAIAssistant.jar" "$env:APPDATA\BlueJ\extensions2\"
+Copy-Item "config.properties"         "$env:APPDATA\BlueJ\extensions2\"
+```
 
+**Linux/macOS:**
 ```bash
-# Linux/macOS example
 mkdir -p ~/.bluej/extensions2
 cp dist/BlueJAIAssistant.jar ~/.bluej/extensions2/
 cp config.properties ~/.bluej/extensions2/
 ```
 
-> **Important:** Place `config.properties` in the **same directory** as the JAR.  
-> `ConfigLoader` looks there first so you don't need to rebuild when changing the key.
+> Place `config.properties` in the **same directory** as the JAR. `ConfigLoader` looks there first,  
+> so you can update your API key without rebuilding.
 
-### System-wide installation
-
-Copy the JAR to BlueJ's own `lib/extensions2/` folder inside the installation directory.
-
-### Verify installation
-
-1. Start (or restart) BlueJ
-2. Open **Tools** menu → you should see **AI Assistant**
-3. Click **AI Assistant → Explain Code**
+Restart BlueJ — the **Tools → AI Assistant** menu should appear.
 
 ---
 
 ## Usage
 
-1. Open BlueJ and load any project (or start a new one)
-2. Go to **Tools → AI Assistant → Explain Code**
-3. Paste Java code into the text area
-4. Click **Explain ▶**
-5. Wait for the loading indicator to finish (~5–15 seconds)
-6. Read the explanation in the result dialog
-7. Optionally click **Copy to Clipboard**
+| Feature | How to access | What to provide |
+|---|---|---|
+| Explain Code | Tools → AI Assistant → Explain Code | Paste any Java code |
+| Generate Method | Tools → AI Assistant → Generate Method | Plain-English description + optional name/return type/context |
+| Generate JavaDoc | Tools → AI Assistant → Generate JavaDoc | Paste methods or a full class; choose verbosity style |
+
+All features show a loading spinner while waiting for the AI (~5–15 seconds) and open a result dialog with a **Copy to Clipboard** button.
 
 ---
 
 ## Troubleshooting
 
 | Symptom | Fix |
-|---------|-----|
-| "AI Assistant" menu not visible | Ensure the JAR is in the correct `extensions2/` folder and BlueJ was restarted |
-| "OPENROUTER_API_KEY is not set" error | Add your key to `config.properties` next to the JAR |
-| HTTP 401 error | Your API key is invalid or expired – check at https://openrouter.ai/keys |
-| HTTP 429 error | Rate limit hit – wait a moment and try again |
-| Extension not listed in BlueJ Preferences > Extensions | BlueJ may not support Extensions2; ensure you are on BlueJ 5.x |
+|---|---|
+| "AI Assistant" menu not visible | Ensure the JAR is in `extensions2/` and BlueJ was restarted |
+| "OPENROUTER_API_KEY is not set" | Add your key to `config.properties` next to the JAR |
+| HTTP 401 | API key invalid or expired — check at https://openrouter.ai/keys |
+| HTTP 429 | Rate limit hit — wait a moment and try again |
+| Compilation error: `MenuItem not found` | Add JavaFX jars to the classpath (see `build.bat` — they are pulled from your BlueJ install) |
+| Extension not listed in BlueJ Preferences → Extensions | Ensure you are on BlueJ 5.x+ |
 
 ---
 
 ## API Details
 
+- **Provider:** [OpenRouter](https://openrouter.ai)
 - **Endpoint:** `POST https://openrouter.ai/api/v1/chat/completions`
 - **Model:** `openai/gpt-4o-mini`
-- **Max tokens:** 1500
-- **Timeout:** 60 seconds
-
-The prompt instructs the model to explain code for a beginner, covering:
-1. What the code does
-2. How it works
-3. Important Java concepts used
-4. Potential improvements
+- **Max tokens:** 2000
+- **Timeout:** 90 seconds
